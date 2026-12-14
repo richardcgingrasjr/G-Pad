@@ -69,6 +69,9 @@ knobRadius = 1.5;
 m2_5InsertDia = 3.4;
 m2_5InsertDepth = 4.0;
 m2_5Dia = 2.8;
+m2InsertDia = 2.8;
+m2Dia = 2.2;
+m2HeadDia = 4.0;
 
 
 /*[Render Settings]*/
@@ -92,15 +95,18 @@ module _knob(){
         hull(){
             translate([0,0,knobThickness-knobRadius]) cylinder(d2=knobOuterDia-knobRadius,d1=knobOuterDia,h=knobRadius);
             translate([0,0,0]) cylinder(d1=knobOuterDia-knobRadius,d2=knobOuterDia,h=knobRadius);
-        }
-        translate([0,0,-0.01]) cylinder(d=knobInnerDia,h=knobThickness*0.9);
-        translate([0,0,-0.01]) cylinder(d=knobOuterDia/2,h=knobThickness*0.25);
+        } // main body
+        translate([0,0,-0.01]) cylinder(d=knobInnerDia,h=knobThickness*0.85); // big cut for shaft
+        translate([0,0,-0.01]) cylinder(d=knobOuterDia/2,h=knobThickness*0.25); // clearance cut for nut on shaft
         for (i=[0:1:knobRidgeQty]){
             rotate([0,0,i*(360/knobRidgeQty)]) translate([knobOuterDia/2,0,0]) cylinder(d=knobRidgeDia,h=knobThickness);
-        }
+        } // outer ridges
         for (i=[0:1:24]){
-            rotate([0,0,i*(360/24)]) translate([knobInnerDia/2,0,0]) cylinder(d=0.5,h=knobThickness*0.9);
-        }
+            rotate([0,0,i*(360/24)]) translate([knobInnerDia/2,0,0]) cylinder(d=0.5,h=knobThickness*0.85);
+        } // inner ridges for shaft
+        for (i=[0:1:knobRidgeQty/2]){
+            rotate([0,0,i*(360/(knobRidgeQty/2))]) translate([knobOuterDia/2-knobRadius*3,0,knobThickness]) rotate([0,90,0]) cylinder(d=knobRidgeDia,h=knobRadius*2);
+        } // top ridges
     }
 }
 
@@ -230,11 +236,13 @@ module _bottom(){
             translate([2,bodyDepth-32.6,plateThickness*.75]) _frameworkControlBoard();
             // translate([bodyWidth-batteryDepth-8,bodyDepth-batteryWidth-12,plateThickness]) _batteryBox();
 
-            // Outer rim
-            translate([plateThickness,plateThickness,plateThickness]) cube([bodyWidth-plateThickness*2,1,1]);
-            translate([plateThickness,plateThickness,plateThickness]) cube([1,bodyDepth-plateThickness*2,1]);
-            translate([bodyWidth-plateThickness-1,plateThickness,plateThickness]) cube([1,bodyDepth-plateThickness*2,1]);
-            // translate([plateThickness,bodyDepth-plateThickness-1,plateThickness]) cube([bodyWidth-plateThickness*2,1,1]);
+            // Outer rim; mounting hole posts will interfeer, disabling for now until there is a need for these
+            // translate([plateThickness,plateThickness,plateThickness]) cube([bodyWidth-plateThickness*2,1,1]);
+            // translate([plateThickness,plateThickness,plateThickness]) cube([1,bodyDepth-plateThickness*4-bodyTopDepth,1]);
+            // translate([bodyWidth-plateThickness-1,plateThickness,plateThickness]) cube([1,bodyDepth-plateThickness*4-bodyTopDepth,1]);
+
+            // translate([plateThickness+1,bodyDepth-plateThickness,plateThickness]) rotate([0,0,180]) cube([1,bodyTopDepth-plateThickness*4,1]);
+            // translate([bodyWidth-plateThickness,bodyDepth-plateThickness,plateThickness]) rotate([0,0,180]) cube([1,bodyTopDepth-plateThickness*4,1]);
         }
         translate([2,bodyDepth-32.6,plateThickness*.75]) _frameworkControlBoardCut();
 
@@ -243,6 +251,12 @@ module _bottom(){
         translate([bodyWidth-bodyFeetDia,bodyFeetDia,-0.01]) cylinder(d=bodyFeetDia,h=plateThickness/2);
         translate([bodyFeetDia,bodyDepth-bodyFeetDia*2,-0.01]) cylinder(d=bodyFeetDia,h=plateThickness/2);
         translate([bodyWidth-bodyFeetDia,bodyDepth-bodyFeetDia*2,-0.01]) cylinder(d=bodyFeetDia,h=plateThickness/2);
+
+        // Holes to secure top
+        translate([bodyWidth-2*m2_5InsertDia,2*m2_5InsertDia,-0.01]) cylinder(d2=m2Dia,d1=m2HeadDia,h=plateThickness+0.1);
+        translate([bodyWidth-2*m2_5InsertDia,(bodyDepth-bodyTopDepth)*.8,-0.01]) cylinder(d2=m2Dia,d1=m2HeadDia,h=plateThickness+0.1);
+        translate([25,59,-0.01]) cylinder(d2=m2Dia,d1=m2HeadDia,h=plateThickness+0.1);
+        translate([bodyTopDepth*.75,bodyDepth-bodyTopDepth+5,-0.01]) cylinder(d2=m2Dia,d1=m2HeadDia,h=plateThickness+0.1);
     }
 }
 
@@ -356,8 +370,8 @@ module _topOld(){
 
 module _connectionSupport(insert=false){
     difference(){
-        cube([m2_5InsertDia*2,m2_5InsertDepth,bodyThickness-plateThickness]);
-        translate([m2_5InsertDia,m2_5InsertDepth/2,(bodyThickness-plateThickness)/2]) rotate([-90,0,0]){
+        cube([m2_5InsertDia*3,m2_5InsertDepth,bodyThickness-plateThickness]);
+        translate([m2_5InsertDia*1.5,m2_5InsertDepth/2,(bodyThickness-plateThickness)/2]) rotate([-90,0,0]){
             if (insert){
                 // Its an insert so use insert dia
                 cylinder(d=m2_5InsertDia,h=m2_5InsertDepth+0.1,center=true);
@@ -369,10 +383,10 @@ module _connectionSupport(insert=false){
     }
 }
 
-module _buttonConnection(){
+module _buttomConnection(){
     difference() {
-        cylinder(d=m2_5InsertDia*2.5,h=bodyThickness-plateThickness);
-        translate([0,0,-plateThickness-2]) cylinder(d=m2_5InsertDia,h=bodyThickness);
+        cylinder(d=m2InsertDia*2.5,h=bodyThickness-plateThickness);
+        translate([0,0,-plateThickness-2]) cylinder(d=m2InsertDia,h=bodyThickness);
     }
 }
 
@@ -426,8 +440,16 @@ module _topAngle(){
         }
         // connection points
         translate([plateThickness,0,0]) _connectionSupport();
-        translate([bodyWidth-plateThickness-m2_5InsertDia*2,0,0]) _connectionSupport();
-        translate([bodyWidth/2-m2_5InsertDia,0,0]) _connectionSupport();
+        translate([bodyWidth-plateThickness-m2_5InsertDia*3,0,0]) _connectionSupport();
+        translate([bodyWidth/2-m2_5InsertDia*1.5,0,0]) _connectionSupport();
+
+        translate([bodyTopDepth*.75,5,0]) _buttomConnection();
+        // Extra to actually connect to body
+        hull(){
+            translate([bodyTopDepth*.75,5,bodyThickness-plateThickness-1]) cylinder(d=10,h=1);
+            translate([bodyTopDepth*.75,6,bodyThickness-plateThickness+1]) rotate([180-bodyTopAngle,0,0]) cube([10,8,1],center=true);
+        }
+        
     }
 }
 
@@ -473,13 +495,12 @@ module _top(){
 
         // connection points
         translate([plateThickness,bodyDepth-bodyTopDepth-m2_5InsertDepth,0]) _connectionSupport(true);
-        translate([bodyWidth-plateThickness-m2_5InsertDia*2,bodyDepth-bodyTopDepth-m2_5InsertDepth,0]) _connectionSupport(true);
-        translate([bodyWidth/2-m2_5InsertDia,bodyDepth-bodyTopDepth-m2_5InsertDepth,0]) _connectionSupport(true);
+        translate([bodyWidth-plateThickness-m2_5InsertDia*3,bodyDepth-bodyTopDepth-m2_5InsertDepth,0]) _connectionSupport(true);
+        translate([bodyWidth/2-m2_5InsertDia*1.5,bodyDepth-bodyTopDepth-m2_5InsertDepth,0]) _connectionSupport(true);
 
         // Supports
         translate([022.0,23,bodyThickness/2-plateThickness/2]) cylinder(d=4,bodyThickness-plateThickness,center=true);
         translate([068.0,23,bodyThickness/2-plateThickness/2]) cylinder(d=4,bodyThickness-plateThickness,center=true);
-        translate([095.0,17,bodyThickness/2-plateThickness/2]) cylinder(d=4,bodyThickness-plateThickness,center=true);
         translate([111.5,43,bodyThickness/2-plateThickness/2]) cylinder(d=4,bodyThickness-plateThickness,center=true);
         translate([092.0,61,bodyThickness/2-plateThickness/2]) cylinder(d=4,bodyThickness-plateThickness,center=true);
         translate([048.0,79,bodyThickness/2-plateThickness/2]) cylinder(d=4,bodyThickness-plateThickness,center=true);
@@ -488,18 +509,17 @@ module _top(){
         translate([116.5,99,bodyThickness/2-plateThickness/2]) cylinder(d=4,bodyThickness-plateThickness,center=true);
 
         // Mounts for bottom connection
-        translate([bodyWidth-2*m2_5InsertDia,2*m2_5InsertDia,0]) _buttonConnection();
-        translate([bodyWidth-2*m2_5InsertDia,(bodyDepth-bodyTopDepth)*.8,0]) _buttonConnection();
-        translate([25,50,0]) _buttonConnection();
+        translate([bodyWidth-2*m2_5InsertDia,2*m2_5InsertDia,0]) _buttomConnection();
+        translate([bodyWidth-2*m2_5InsertDia,(bodyDepth-bodyTopDepth)*.8,0]) _buttomConnection();
+        translate([25,59,0]) _buttomConnection();
     }
 }
 
 if (partRender == "knob"){
     _knob();
 } else if (partRender == "top"){
-    // %_topOld();
-    // _top();
-    translate([0,bodyDepth-bodyTopDepth]) _topAngle();
+    _top();
+    // translate([0,bodyDepth-bodyTopDepth]) _topAngle();
 } else if (partRender == "bottom"){
     _bottom();
 } else if (partRender == "button"){
