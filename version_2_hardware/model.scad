@@ -1,4 +1,5 @@
-partRender = "bottom"; //["knob", "top", "bottom", "button", "switch", "batterystrap", assembly]
+partRender = "assembly"; //["knob", "top", "bottom", "button", "switch", "angle", assembly]
+printOrientation = true;
 
 // switch Dimensions
 plateThickness = 3.0;
@@ -72,7 +73,6 @@ m2_5Dia = 2.8;
 m2InsertDia = 2.8;
 m2Dia = 2.2;
 m2HeadDia = 4.0;
-
 
 /*[Render Settings]*/
 // Preview Polly count
@@ -194,55 +194,23 @@ module _switch(){
     difference(){
         union(){
             cube([fwc_switchX+fwc_switchTravel*1.5,1,fwc_switchY+3],center=true);
-            translate([0,-2,0]) cube([fwc_switchSize*6,5,fwc_switchSize*2],center=true);
+            translate([0,-2,0]) cube([fwc_switchSize*6,4,fwc_switchSize*2],center=true);
             translate([0,plateThickness/2+1,0]) cube([fwc_switchX-fwc_switchTravel,plateThickness+2,fwc_switchY-1],center=true);
         }
         translate([0,-4,0]) cube([fwc_switchSize,fwc_switchSize*2,fwc_switchSize],center=true);
     }
 }
 
-module _batteryStrap(){
-    difference(){
-        hull(){
-            translate([0,-fwc_insertDia+1,0]) cylinder(d=fwc_insertDia*2,h=plateThickness/2);
-            translate([0,batteryWidth+plateThickness/2+fwc_insertDia+1,0]) cylinder(d=fwc_insertDia*2,h=plateThickness/2);
-        }
-        translate([0,-fwc_insertDia+1,2]) cylinder(d=batteryHoleDia,h=batteryHeight,center=true);
-        translate([0,batteryWidth+plateThickness/2+fwc_insertDia+1,2]) cylinder(d=batteryHoleDia,h=batteryHeight,center=true);
-    }
-}
-
-module _batteryBox(){
-    difference(){
-        union(){
-            cube([batteryDepth+plateThickness/2,plateThickness/2,batteryHeight]);
-            cube([plateThickness/2,batteryWidth+plateThickness/2,batteryHeight]);
-            translate([0,batteryWidth+plateThickness/2,0]) cube([batteryDepth+plateThickness/2,plateThickness/2,batteryHeight]);
-            translate([batteryDepth+plateThickness/2,0,0]) cube([plateThickness/2,batteryWidth+plateThickness,batteryHeight]);
-
-            translate([batteryDepth/2+plateThickness,-fwc_insertDia+1,0]) cylinder(d=fwc_insertDia*2,h=batteryHeight);
-            translate([batteryDepth/2+plateThickness,batteryWidth+plateThickness/2+fwc_insertDia+1,0]) cylinder(d=fwc_insertDia*2,h=batteryHeight);
-        }
-        translate([batteryDepth/2+plateThickness,-fwc_insertDia+1,2]) cylinder(d=fwc_insertDia,h=batteryHeight);
-        translate([batteryDepth/2+plateThickness,batteryWidth+plateThickness/2+fwc_insertDia+1,2]) cylinder(d=fwc_insertDia,h=batteryHeight);
-    }
-}
-
 module _bottom(){
     difference(){
         union(){
-            cube([bodyWidth,bodyDepth,plateThickness]);
-            translate([10,bodyDepth-plateThickness,plateThickness]) cube([bodyWidth-20,plateThickness,10]);
+            hull(){
+                translate([0,bodyDepth-1,0]) cube([bodyWidth,1,plateThickness]);
+                translate([bodyRadius,bodyRadius,0]) cylinder(r=bodyRadius,h=plateThickness);
+                translate([bodyWidth-bodyRadius,bodyRadius,0]) cylinder(r=bodyRadius,h=plateThickness);
+            }
+            translate([10.1,bodyDepth-plateThickness,plateThickness]) cube([bodyWidth-20.2,plateThickness,10]); // Extra 0.1mm clearance on each side
             translate([2,bodyDepth-32.6,plateThickness*.75]) _frameworkControlBoard();
-            // translate([bodyWidth-batteryDepth-8,bodyDepth-batteryWidth-12,plateThickness]) _batteryBox();
-
-            // Outer rim; mounting hole posts will interfeer, disabling for now until there is a need for these
-            // translate([plateThickness,plateThickness,plateThickness]) cube([bodyWidth-plateThickness*2,1,1]);
-            // translate([plateThickness,plateThickness,plateThickness]) cube([1,bodyDepth-plateThickness*4-bodyTopDepth,1]);
-            // translate([bodyWidth-plateThickness-1,plateThickness,plateThickness]) cube([1,bodyDepth-plateThickness*4-bodyTopDepth,1]);
-
-            // translate([plateThickness+1,bodyDepth-plateThickness,plateThickness]) rotate([0,0,180]) cube([1,bodyTopDepth-plateThickness*4,1]);
-            // translate([bodyWidth-plateThickness,bodyDepth-plateThickness,plateThickness]) rotate([0,0,180]) cube([1,bodyTopDepth-plateThickness*4,1]);
         }
         translate([2,bodyDepth-32.6,plateThickness*.75]) _frameworkControlBoardCut();
 
@@ -257,114 +225,6 @@ module _bottom(){
         translate([bodyWidth-2*m2_5InsertDia,(bodyDepth-bodyTopDepth)*.8,-0.01]) cylinder(d2=m2Dia,d1=m2HeadDia,h=plateThickness+0.1);
         translate([25,59,-0.01]) cylinder(d2=m2Dia,d1=m2HeadDia,h=plateThickness+0.1);
         translate([bodyTopDepth*.75,bodyDepth-bodyTopDepth+5,-0.01]) cylinder(d2=m2Dia,d1=m2HeadDia,h=plateThickness+0.1);
-    }
-}
-
-module _topOld(){
-    union(){
-        difference(){
-            union(){
-                hull(){
-                    translate([bodyRadius,bodyRadius,0]) cylinder(r=bodyRadius,h=0.01);
-                    translate([bodyWidth-bodyRadius,bodyRadius,0]) cylinder(r=bodyRadius,h=0.01);
-                    translate([bodyRadius,bodyDepth-bodyRadius,0]) cylinder(r=bodyRadius,h=0.01);
-                    translate([bodyWidth-bodyRadius,bodyDepth-bodyRadius,0]) cylinder(r=bodyRadius,h=0.01);
-                    translate([bodyRadius,bodyRadius,bodyThickness-plateThickness-bodyRadius]) sphere(r=bodyRadius);
-                    translate([bodyWidth-bodyRadius,bodyRadius,bodyThickness-plateThickness-bodyRadius]) sphere(r=bodyRadius);
-                    translate([bodyRadius,bodyDepth-bodyRadius,bodyThickness-plateThickness-bodyRadius]) sphere(r=bodyRadius);
-                    translate([bodyWidth-bodyRadius,bodyDepth-bodyRadius,bodyThickness-plateThickness-bodyRadius]) sphere(r=bodyRadius);
-                } // Horizontal part of body
-                hull(){
-                    intersection(){
-                        translate([0,bodyDepth-bodyTopDepth,bodyThickness-bodyRadius-plateThickness]) rotate([180-bodyTopAngle,0,0]) hull(){
-                            translate([bodyRadius,0,0]) sphere(r=bodyRadius);
-                            translate([bodyWidth-bodyRadius,0,0]) sphere(r=bodyRadius);
-                            translate([bodyRadius,70,0]) sphere(r=bodyRadius);
-                            translate([bodyWidth-bodyRadius,70,0]) sphere(r=bodyRadius);
-                        }
-                        translate([0,bodyDepth-bodyTopDepth*1.2,0]) hull(){
-                            cube([bodyWidth,1,50]);
-                            translate([bodyRadius,bodyTopDepth*1.2-bodyRadius,0]) cylinder(r=bodyRadius,h=50);
-                            translate([bodyWidth-bodyRadius,bodyTopDepth*1.2-bodyRadius,0]) cylinder(r=bodyRadius,h=50);
-                        } // Intersection to only allow the part over the base to render
-                    }
-                    translate([0,bodyDepth-bodyTopDepth*1.2,0]) hull(){
-                        cube([bodyWidth,1,1]);
-                        translate([bodyRadius,bodyTopDepth*1.2-bodyRadius,0]) cylinder(r=bodyRadius,h=1);
-                        translate([bodyWidth-bodyRadius,bodyTopDepth*1.2-bodyRadius,0]) cylinder(r=bodyRadius,h=1);
-                    }
-                }
-            }
-            translate([plateThickness,plateThickness,-0.01]) cube([bodyWidth-plateThickness*2,bodyDepth-plateThickness*2,bodyThickness-plateThickness*2]); // Horizonal material removal
-            hull(){
-                intersection(){
-                    translate([plateThickness,bodyDepth-bodyTopDepth+plateThickness*2,bodyThickness-bodyRadius-plateThickness]) rotate([180-bodyTopAngle,0,0]) cube([bodyWidth-plateThickness*2,70,1]);
-                    translate([plateThickness,bodyDepth-bodyTopDepth*1.2+plateThickness,0]) cube([bodyWidth-plateThickness*2,bodyTopDepth*1.2-plateThickness*2,50]); // Intersection to only allow the part over the base to render
-                }
-                translate([plateThickness,bodyDepth-bodyTopDepth*1.2,0]) cube([bodyWidth-plateThickness*2,bodyTopDepth*1.2-plateThickness,1]);
-            }
-            rows=[[1,1.25,1.25,1.25,2.75],
-                [1,2.25,1,1,1,1],
-                [1,1.75,1,1,1,1,1],
-                [1,1.5,1,1,1,1,1],
-                [1,1,1,1,1,1,1],
-                [1,1,1,1,1,1,1]];
-            translate([-keycapDimension/2-3,1,bodyThickness-plateThickness*2]) for (i = [0:len(rows) - 1]) {
-                row = rows[i];
-                for (j = [0:len(row) - 1]) {
-                    prev_sum = sum_up_to_index(row, j);
-                    // Note: the "+1" here             ↓ is needed to keep the spacing between the holes correct, unsure why, believe there is an error on my calc somewhere
-                    val = (prev_sum * (keycapDimension+1)) - (prev_sum-1 * switchGap) + (row[j]*keycapDimension/2);
-                    echo(prev_sum, ";", val);
-                    translate([val+keycapDimension/2,(i + 0.5) * keycapDimension+3,-0.01]){
-                        if (row[j] > 2){
-                            _keyHole(true);
-                        } else {
-                            _keyHole(false);
-                        }
-                    }
-                }
-            } // Top key array
-            angleRows=[[1,1,1,1,1],
-                    [1,1,1,1,1]];
-            translate([knobOuterDia*.8,bodyDepth-bodyTopDepth,bodyThickness-bodyRadius-plateThickness]) rotate([180-bodyTopAngle,0,0]){
-                for (i = [0:len(angleRows) - 1]) {
-                    row = angleRows[i];
-                    for (j = [0:len(row) - 1]) {
-                        prev_sum = sum_up_to_index(row, j);
-                        // Note: the "+1" here             ↓ is needed to keep the spacing between the holes correct, unsure why, believe there is an error on my calc somewhere
-                        val = (prev_sum * (keycapDimension+1)) - (prev_sum-1 * switchGap) + (row[j]*keycapDimension/2);
-                        echo(prev_sum, ";", val);
-                        translate([val+keycapDimension/2,(i + 0.5) * keycapDimension+3,-0.01]){
-                            if (i==1 && j==4){
-                                // Encoder spot
-                                cylinder(d=encoderDia,h=5,center=true);
-                            } else if (row[j] > 2){
-                                rotate([0,0,0]) translate([0,0,-1.5]) _keyHole(true);
-                            } else {
-                                rotate([0,0,0]) translate([0,0,-1.5]) _keyHole(false);
-                            }
-                        }
-                    }
-                }
-            } // Angled switches and top right encoder
-            translate([knobOuterDia*0.5,bodyDepth-bodyTopDepth,bodyThickness-bodyRadius-plateThickness]) rotate([180-bodyTopAngle,0,0]) translate([0,knobOuterDia*0.55,0]) cylinder(d=encoderDia,h=5,center=true);
-            translate([10,bodyDepth-plateThickness-0.01,-0.01]) cube([bodyWidth-20,plateThickness+0.1,10]); // Cutout for bottom controller plate
-        }
-        // Following add support for printing/use
-        translate([0,bodyDepth-bodyTopDepth,bodyThickness/2-plateThickness/2]) for (i=[0:2]) {
-            translate([bodyWidth/3*(i+0.5),0,0]) cube([bodyWidth/8,3,bodyThickness-plateThickness],center=true);
-        }
-        translate([022.0,23,bodyThickness/2-plateThickness/2]) cylinder(d=4,bodyThickness-plateThickness,center=true);
-        translate([068.0,23,bodyThickness/2-plateThickness/2]) cylinder(d=4,bodyThickness-plateThickness,center=true);
-        translate([095.0,17,bodyThickness/2-plateThickness/2]) cylinder(d=4,bodyThickness-plateThickness,center=true);
-        translate([111.5,43,bodyThickness/2-plateThickness/2]) cylinder(d=4,bodyThickness-plateThickness,center=true);
-        translate([025.0,50,bodyThickness/2-plateThickness/2]) cylinder(d=4,bodyThickness-plateThickness,center=true);
-        translate([092.0,61,bodyThickness/2-plateThickness/2]) cylinder(d=4,bodyThickness-plateThickness,center=true);
-        translate([048.0,79,bodyThickness/2-plateThickness/2]) cylinder(d=4,bodyThickness-plateThickness,center=true);
-        translate([078.0,99,bodyThickness/2-plateThickness/2]) cylinder(d=4,bodyThickness-plateThickness,center=true);
-        translate([040.0,99,bodyThickness/2-plateThickness/2]) cylinder(d=4,bodyThickness-plateThickness,center=true);
-        translate([116.5,99,bodyThickness/2-plateThickness/2]) cylinder(d=4,bodyThickness-plateThickness,center=true);
     }
 }
 
@@ -383,10 +243,11 @@ module _connectionSupport(insert=false){
     }
 }
 
-module _buttomConnection(){
+module _bottomConnection(){
     difference() {
         cylinder(d=m2InsertDia*2.5,h=bodyThickness-plateThickness);
         translate([0,0,-plateThickness-2]) cylinder(d=m2InsertDia,h=bodyThickness);
+        translate([0,0,-0.01]) cylinder(d=10,h=0.5); // cut off a portion for the insert to ooze out a little
     }
 }
 
@@ -443,13 +304,12 @@ module _topAngle(){
         translate([bodyWidth-plateThickness-m2_5InsertDia*3,0,0]) _connectionSupport();
         translate([bodyWidth/2-m2_5InsertDia*1.5,0,0]) _connectionSupport();
 
-        translate([bodyTopDepth*.75,5,0]) _buttomConnection();
+        translate([bodyTopDepth*.75,5,0]) _bottomConnection();
         // Extra to actually connect to body
         hull(){
             translate([bodyTopDepth*.75,5,bodyThickness-plateThickness-1]) cylinder(d=10,h=1);
             translate([bodyTopDepth*.75,6,bodyThickness-plateThickness+1]) rotate([180-bodyTopAngle,0,0]) cube([10,8,1],center=true);
         }
-        
     }
 }
 
@@ -509,28 +369,44 @@ module _top(){
         translate([116.5,99,bodyThickness/2-plateThickness/2]) cylinder(d=4,bodyThickness-plateThickness,center=true);
 
         // Mounts for bottom connection
-        translate([bodyWidth-2*m2_5InsertDia,2*m2_5InsertDia,0]) _buttomConnection();
-        translate([bodyWidth-2*m2_5InsertDia,(bodyDepth-bodyTopDepth)*.8,0]) _buttomConnection();
-        translate([25,59,0]) _buttomConnection();
+        translate([bodyWidth-2*m2_5InsertDia,2*m2_5InsertDia,0]) _bottomConnection();
+        translate([bodyWidth-2*m2_5InsertDia,(bodyDepth-bodyTopDepth)*.8,0]) _bottomConnection();
+        translate([25,59,0]) _bottomConnection();
     }
 }
 
 if (partRender == "knob"){
-    _knob();
+    if (printOrientation){
+        rotate([180,0,0]) _knob();
+    } else {
+        _knob();
+    }
 } else if (partRender == "top"){
-    _top();
-    // translate([0,bodyDepth-bodyTopDepth]) _topAngle();
+    if (printOrientation){
+        rotate([180,0,0]) _top();
+    } else {
+        _top();
+    }
+} else if (partRender == "angle"){
+    if (printOrientation){
+        rotate([bodyTopAngle,0,0]) _topAngle();
+    } else {
+        _topAngle();
+    }
 } else if (partRender == "bottom"){
     _bottom();
 } else if (partRender == "button"){
     _button();
 } else if (partRender == "switch"){
-    _switch();
-} else if (partRender == "batterystrap"){
-    _batteryStrap();
+    if (printOrientation){
+        rotate([-90,0,0]) _switch();
+    } else {
+        _switch();
+    }
 } else if (partRender == "assembly"){
     _bottom();
     translate([0,0,plateThickness]) _top();
+    translate([0,bodyDepth-bodyTopDepth,plateThickness]) _topAngle();
 } else {
     assert(false);
 }
