@@ -1,1 +1,0 @@
-Original hardware design will be placed here when I can find it (currently can't find the original design)
