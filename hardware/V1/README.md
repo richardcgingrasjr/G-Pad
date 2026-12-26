@@ -1,0 +1,1 @@
+Original hardware design based around the postage board. Should be compatible with other boards designed to solder to switches for a hand wired board.
