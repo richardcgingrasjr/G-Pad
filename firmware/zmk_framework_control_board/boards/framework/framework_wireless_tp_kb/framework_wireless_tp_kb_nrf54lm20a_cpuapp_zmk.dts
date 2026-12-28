@@ -1,0 +1,249 @@
+/*
+ * Copyright (c) 2026 Shaedil
+ * SPDX-License-Identifier: MIT
+ */
+
+#include <../boards/framework/framework_wireless_tp_kb/framework_wireless_tp_kb_nrf54lm20a_cpuapp.dts>
+
+/ {
+	chosen {
+		zmk,battery = &fuel_gauge;
+		zmk,studio-rpc-uart = &cdc_acm_uart0;
+		zephyr,console = &uart00;
+		zephyr,shell-uart = &uart00;
+		zephyr,uart-mcumgr = &uart00;
+		zephyr,bt-mon-uart = &uart00;
+		zephyr,bt-c2h-uart = &uart00;
+		zephyr,flash-controller = &rram_controller;
+		zephyr,flash = &cpuapp_rram;
+		zephyr,code-partition = &slot0_partition;
+		zephyr,sram = &cpuapp_sram_app;
+		zephyr,ieee802154 = &ieee802154;
+	};
+
+		leds {
+		compatible = "gpio-leds";
+
+		/*
+		 * The pull-ups keep the active-low white LEDs off while the pins
+		 * are not driven, for example while &pwm20 owns them.
+		 */
+		led_w1: led-w1 {
+			gpios = <&gpio1 22 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+			label = "White LED 1";
+		};
+
+		led_w2: led-w2 {
+			gpios = <&gpio1 23 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+			label = "White LED 2";
+		};
+
+		led_w3: led-w3 {
+			gpios = <&gpio1 24 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+			label = "White LED 3";
+		};
+
+		led_w4: led-w4 {
+			gpios = <&gpio1 25 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+			label = "White LED 4";
+		};
+
+		led_g: led-g {
+			gpios = <&gpio1 29 GPIO_ACTIVE_HIGH>;
+			label = "Green LED";
+		};
+
+		led_b: led-b {
+			gpios = <&gpio1 30 GPIO_ACTIVE_HIGH>;
+			label = "Blue LED";
+		};
+
+		led_r: led-r {
+			gpios = <&gpio1 31 GPIO_ACTIVE_HIGH>;
+			label = "Red LED";
+		};
+
+		caps_led: caps-led {
+			gpios = <&gpio3 7 GPIO_ACTIVE_HIGH>;
+			label = "Caps Lock LED";
+		};
+	};
+
+	/*
+	 * The four white LEDs indicate the Bluetooth pairing/profile state.
+	 * They share pins with &led_w1 .. &led_w4.
+	 */
+	pairing_leds: pairing-leds {
+		compatible = "pwm-leds";
+
+		pwm_led_w1: pwm-led-w1 {
+			pwms = <&pwm20 0 PWM_HZ(4096) PWM_POLARITY_INVERTED>;
+		};
+
+		pwm_led_w2: pwm-led-w2 {
+			pwms = <&pwm20 1 PWM_HZ(4096) PWM_POLARITY_INVERTED>;
+		};
+
+		pwm_led_w3: pwm-led-w3 {
+			pwms = <&pwm20 2 PWM_HZ(4096) PWM_POLARITY_INVERTED>;
+		};
+
+		pwm_led_w4: pwm-led-w4 {
+			pwms = <&pwm20 3 PWM_HZ(4096) PWM_POLARITY_INVERTED>;
+		};
+	};
+
+	/* RGB status LED, shares pins with &led_r / &led_g / &led_b. */
+	rgb_pwmleds: rgb-pwmleds {
+		compatible = "pwm-leds";
+
+		pwm_led_g: pwm-led-g {
+			pwms = <&pwm21 0 PWM_HZ(4096) PWM_POLARITY_NORMAL>;
+		};
+
+		pwm_led_b: pwm-led-b {
+			pwms = <&pwm21 1 PWM_HZ(4096) PWM_POLARITY_NORMAL>;
+		};
+
+		pwm_led_r: pwm-led-r {
+			pwms = <&pwm21 2 PWM_HZ(4096) PWM_POLARITY_NORMAL>;
+		};
+	};
+
+	buttons {
+		compatible = "gpio-keys";
+
+		/* External pull-up */
+		pairing_button: pairing-button {
+			gpios = <&gpio3 10 GPIO_ACTIVE_LOW>;
+			label = "Pairing button";
+			zephyr,code = <INPUT_KEY_0>;
+		};
+
+		/* Slide switch selecting USB (wired) or Bluetooth operation */
+		protocol_switch: protocol-switch {
+			gpios = <&gpio3 5 GPIO_ACTIVE_HIGH>;
+			label = "USB/Bluetooth mode switch";
+			zephyr,code = <INPUT_KEY_1>;
+		};
+	};
+
+	fuel_gauge: fuel_gauge {
+		compatible = "shaedil,npm1300-fuel-gauge";
+		charger = <&npm1300_charger>;
+	};
+
+	zmk_usb_hid: zmk_usb_hid {
+		compatible = "zephyr,hid-device";
+		label = "ZMK HID";
+		protocol-code = "none";
+		in-report-size = <64>;
+		in-polling-period-us = <1000>;
+	};
+
+	aliases {
+		led0 = &led_r;
+		led1 = &led_g;
+		led2 = &led_b;
+		pwm-led0 = &pwm_led_w1;
+		sw0 = &pairing_button;
+		watchdog0 = &wdt31;
+		mcuboot-button0 = &pairing_button;
+		mcuboot-led0 = &led_g;
+	};
+};
+
+// Unpowered until something drives the touchpad
+&tp_power {
+	/delete-property/ regulator-boot-on;
+	regulator-boot-off;
+};
+
+// Framework's dts sets X1 to internal 17 pF; its schematic fits 12 pF caps (C12, C26)
+&lfclk {
+	k32src = "rc";
+	k32src-accuracy-ppm = <250>;
+};
+
+// The framework-cb-uart-log snippet turns it on; left idle, its receiver stays on
+&uart00 {
+	status = "disabled";
+};
+
+// The board has no reset button
+&wdt31 {
+	status = "okay";
+};
+
+&zephyr_udc0 {
+	// Only built with ZMK Studio, whose transport enables SERIAL
+	cdc_acm_uart0: cdc_acm_uart0 {
+		compatible = "zephyr,cdc-acm-uart";
+	};
+};
+
+// Cell specs unknown: 4.2 V, under 0.5 C
+&npm1300 {
+	npm1300_charger: charger {
+		compatible = "nordic,npm1300-charger";
+		term-microvolt = <4200000>;
+		current-microamp = <450000>;
+		dischg-limit-microamp = <1000000>;
+		vbus-limit-microamp = <500000>;
+		thermistor-ohms = <10000>;
+		thermistor-beta = <3380>;
+		charging-enable;
+	};
+};
+
+// Framework's MCUboot (daisy branch) layout, until Framework settles on one
+&cpuapp_rram {
+	/delete-node/ partitions;
+
+	partitions {
+		ranges;
+		#address-cells = <1>;
+		#size-cells = <1>;
+
+		boot_partition: partition@0 {
+			compatible = "zephyr,mapped-partition";
+			label = "mcuboot";
+			reg = <0x0 DT_SIZE_K(96)>;
+		};
+
+		slot0_partition: partition@18000 {
+			compatible = "zephyr,mapped-partition";
+			label = "image-0";
+			reg = <0x18000 DT_SIZE_K(934)>;
+		};
+
+		slot1_partition: partition@102000 {
+			compatible = "zephyr,mapped-partition";
+			label = "image-1";
+			reg = <0x102000 DT_SIZE_K(934)>;
+		};
+
+		storage_partition: partition@1f4000 {
+			compatible = "zephyr,mapped-partition";
+			label = "storage";
+			reg = <0x1f4000 DT_SIZE_K(36)>;
+		};
+	};
+};
+
+/* White Pairing LEDs */
+&pwm20 {
+	status = "okay";
+	pinctrl-0 = <&pwm20_default>;
+	pinctrl-1 = <&pwm20_sleep>;
+	pinctrl-names = "default", "sleep";
+};
+
+/* RGB status LED */
+&pwm21 {
+	status = "okay";
+	pinctrl-0 = <&pwm21_default>;
+	pinctrl-1 = <&pwm21_sleep>;
+	pinctrl-names = "default", "sleep";
+};
+

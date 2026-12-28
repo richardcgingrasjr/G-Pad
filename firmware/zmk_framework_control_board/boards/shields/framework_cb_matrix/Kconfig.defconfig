@@ -1,0 +1,6 @@
+if SHIELD_FRAMEWORK_CB_MATRIX
+
+config ZMK_KEYBOARD_NAME
+    default "G-Pad"
+
+endif # SHIELD_FRAMEWORK_CB_MATRIX
